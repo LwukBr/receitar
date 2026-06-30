@@ -1,4 +1,4 @@
-module remassa/main
+module receitar/main
 
 go 1.26.4
 
