@@ -27,7 +27,7 @@ const (
 
 func getType(s string) int {
 	switch {
-		case len(cpfDigits(s)) == 11:
+		case len(cpf(s)) == 11:
 			return CPF
 		case regPrice.MatchString(s):
 			return Price
@@ -91,18 +91,8 @@ func detectColumns(data [][]string) ([3]int, error) {
 	return cols, nil
 }
 
-func cpfDigits(value string) string {
-    return regNonDigit.ReplaceAllString(strings.TrimSpace(value), "")
-}
-
 func cpf(value string) string {
-	digits := cpfDigits(value)
-
-	if len(digits) != 11 {
-		return digits
-	}
-
-	return digits[:3] + "." + digits[3:6] + "." + digits[6:9] + "-" + digits[9:]
+	return regNonDigit.ReplaceAllString(strings.TrimSpace(value), "")
 }
 
 func name(value string) string {
