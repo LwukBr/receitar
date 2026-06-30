@@ -42,7 +42,7 @@ func get(row []string, i int) string {
 	return ""
 }
 
-func detectarColunas(data [][]string) ([3]int, error) {
+func detectColumns(data [][]string) ([3]int, error) {
 	var cols = [3]int{-1, -1, -1}
 
 	if len(data) < 2 {
