@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"encoding/csv"
+	"path/filepath"
 
 	"github.com/xuri/excelize/v2"
 )
@@ -154,4 +155,41 @@ func main() {
 	}
 
 	input := os.Args[1]
+
+	data, err := loadExcel(input)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
+	cols, err := detectColumns(data)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
+	var out [][]string
+
+	for _, row := range data[1:] {
+		r := []string {
+			cpf(get(row, cols[CPF])),
+			name(get(row, cols[Name])),
+			price(get(row, cols[Price])),
+		}
+
+		if r[0] == "" && r[1] == "" && r[2] == "" {
+			continue
+		}
+
+		out = append(out, r)
+	}
+
+	output := strings.TrimSuffix(input, filepath.Ext(input)) + ".csv"
+
+	if err := saveCSV(output, out); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
+	fmt.Printf("Concluído. %d linhas em: %s\n", len(out), output)
 }
