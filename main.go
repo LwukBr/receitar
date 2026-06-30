@@ -2,6 +2,8 @@ package main
 
 import (
 	"regexp"
+	"strings"
+	"fmt"
 )
 
 var (
@@ -29,4 +31,76 @@ func getType(s string) int {
 		default:
 			return -1
 	}
+}
+
+func get(row []string, i int) string {
+	if i < len(row) {
+		return row[i]
+	}
+
+	return ""
+}
+
+func detectarColunas(data [][]string) ([3]int, error) {
+	var cols = [3]int{-1, -1, -1}
+
+	if len(data) < 2 {
+		return cols, fmt.Errorf("Arquivo sem dados suficientes.")
+	}
+
+	for columns := range 3 {
+		expected := -1
+
+		for linha, row := range data[1:] {
+			celula := strings.TrimSpace(get(row, columns))
+
+			if celula == "" {
+				continue
+			}
+
+			cellType := getType(celula)
+			if cellType == -1 {
+				return cols, fmt.Errorf("Coluna %d, linha %d: valor inválido %q.", columns + 1, linha + 2, celula)
+			}
+
+			if expected == -1 {
+				expected = cellType
+			} else if expected != cellType {
+				return cols, fmt.Errorf("Coluna %d, linha %d: tipo inconsistente.", columns + 1, linha + 2)
+			}
+		}
+
+		if expected == -1 {
+			return cols, fmt.Errorf("Coluna %d está vazia.", columns + 1)
+		}
+
+		cols[expected] = columns
+	}
+
+	for idx, name := range []string{"CPF", "Nome", "Valor"} {
+		if cols[idx] == -1 {
+			return cols, fmt.Errorf("Nenhuma coluna de %s encontrada.", name)
+		}
+	}
+
+	return cols, nil
+}
+
+func cpf(value string) string {
+	return regNonDigit.ReplaceAllString(strings.TrimSpace(value), "")
+}
+
+func name(value string) string {
+	return strings.ToUpper(strings.TrimSpace(value))
+}
+
+func price(value string) string {
+	value = regPricePrefix.ReplaceAllString(strings.TrimSpace(value), "")
+
+	if strings.Contains(value, ",") {
+		value = strings.ReplaceAll(value, ".", "")
+		value = strings.ReplaceAll(value, ",", ".")
+	}
+
+	return value
 }
