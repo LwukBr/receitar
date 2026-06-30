@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 
 	"github.com/xuri/excelize/v2"
+	"github.com/gen2brain/beeep"
 )
 
 var (
@@ -159,12 +160,14 @@ func main() {
 	data, err := loadExcel(input)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
+		notifyError(err)
 		os.Exit(1)
 	}
 
 	cols, err := detectColumns(data)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
+		notifyError(err)
 		os.Exit(1)
 	}
 
@@ -190,8 +193,17 @@ func main() {
 
 	if err := saveCSV(output, out); err != nil {
 		fmt.Fprintln(os.Stderr, err)
+		notifyError(err)
 		os.Exit(1)
 	}
 
-	fmt.Printf("Concluído. %d linhas em: %s\n", len(out), output)
+	beeep.Notify("Receitar", fmt.Sprintf("%d linhas exportadas para\n%s", len(out), output), "")
+}
+
+func notify(str string) {
+	_ = beeep.Alert("Receitar", str, "")
+}
+
+func notifyError(err error) {
+    _ = beeep.Alert("Receitar (Erro)", err.Error(), "")
 }
