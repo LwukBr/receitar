@@ -137,6 +137,8 @@ func saveCSV(path string, rows [][]string) error {
 	file.Write([]byte {0xEF, 0xBB, 0xBF})
 
 	writer := csv.NewWriter(file)
+	writer.Comma = ';'
+
 	defer writer.Flush()
 
 	writer.Write([]string{"CPF", "Nome", "Valor"})
