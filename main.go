@@ -5,6 +5,9 @@ import (
 	"strings"
 	"fmt"
 	"os"
+	"encoding/csv"
+
+	"github.com/xuri/excelize/v2"
 )
 
 var (
@@ -104,6 +107,44 @@ func price(value string) string {
 	}
 
 	return value
+}
+
+func loadExcel(path string) ([][]string, error) {
+	file, err := excelize.OpenFile(path)
+	if err != nil {
+		return nil, err
+	}
+
+	defer file.Close()
+
+	sheetList := file.GetSheetList()
+	if len(sheetList) == 0 {
+		return nil, fmt.Errorf("O arquivo não tem planilhas!")
+	}
+
+	return file.GetRows(sheetList[0])
+}
+
+func saveCSV(path string, rows [][]string) error {
+	file, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+
+	defer file.Close()
+
+	file.Write([]byte {0xEF, 0xBB, 0xBF})
+
+	writer := csv.NewWriter(file)
+	defer writer.Flush()
+
+	writer.Write([]string{"CPF", "Nome", "Valor"})
+
+	for _, r := range rows {
+		writer.Write(r)
+	}
+
+	return writer.Error()
 }
 
 func main() {
