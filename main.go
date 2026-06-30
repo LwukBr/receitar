@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strings"
 	"fmt"
+	"os"
 )
 
 var (
@@ -105,3 +106,11 @@ func price(value string) string {
 	return value
 }
 
+func main() {
+	if len(os.Args) != 2 {
+		fmt.Fprintln(os.Stderr, "Especifique um arquivo XLSX para converter.")
+		os.Exit(1)
+	}
+
+	input := os.Args[1]
+}
