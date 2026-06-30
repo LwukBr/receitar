@@ -51,22 +51,22 @@ func detectarColunas(data [][]string) ([3]int, error) {
 	for columns := range 3 {
 		expected := -1
 
-		for linha, row := range data[1:] {
-			celula := strings.TrimSpace(get(row, columns))
+		for rowIdx, row := range data[1:] {
+			cell := strings.TrimSpace(get(row, columns))
 
-			if celula == "" {
+			if cell == "" {
 				continue
 			}
 
-			cellType := getType(celula)
+			cellType := getType(cell)
 			if cellType == -1 {
-				return cols, fmt.Errorf("Coluna %d, linha %d: valor inválido %q.", columns + 1, linha + 2, celula)
+				return cols, fmt.Errorf("Coluna %d, linha %d: valor inválido %q.", columns + 1, rowIdx + 2, cell)
 			}
 
 			if expected == -1 {
 				expected = cellType
 			} else if expected != cellType {
-				return cols, fmt.Errorf("Coluna %d, linha %d: tipo inconsistente.", columns + 1, linha + 2)
+				return cols, fmt.Errorf("Coluna %d, linha %d: tipo inconsistente.", columns + 1, rowIdx + 2)
 			}
 		}
 
@@ -104,3 +104,4 @@ func price(value string) string {
 
 	return value
 }
+
