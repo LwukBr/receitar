@@ -13,7 +13,6 @@ import (
 )
 
 var (
-	regCPF = regexp.MustCompile(`^\d{2,3}[-.]*\d{3}[-.]*\d{3}[-.]*\d{2}$`) // Regex para validar CPF
 	regPrice = regexp.MustCompile(`(?i)^(R\$\s*)?\d+([.,]\d+)*$`) // Regex para validar preço
 	regName = regexp.MustCompile(`^[\p{L}\s'\-]+$`) // Regex para validar nome
 	regNonDigit = regexp.MustCompile(`[^\d]`) // Regex para remover dígitos
@@ -28,7 +27,7 @@ const (
 
 func getType(s string) int {
 	switch {
-		case regCPF.MatchString(s):
+		case len(cpfDigits(s)) == 11:
 			return CPF
 		case regPrice.MatchString(s):
 			return Price
@@ -92,8 +91,18 @@ func detectColumns(data [][]string) ([3]int, error) {
 	return cols, nil
 }
 
+func cpfDigits(value string) string {
+    return regNonDigit.ReplaceAllString(strings.TrimSpace(value), "")
+}
+
 func cpf(value string) string {
-	return regNonDigit.ReplaceAllString(strings.TrimSpace(value), "")
+	digits := cpfDigits(value)
+
+	if len(digits) != 11 {
+		return digits
+	}
+
+	return digits[:3] + "." + digits[3:6] + "." + digits[6:9] + "-" + digits[9:]
 }
 
 func name(value string) string {
@@ -205,5 +214,5 @@ func notify(str string) {
 }
 
 func notifyError(err error) {
-    _ = beeep.Alert("Receitar (Erro)", err.Error(), "")
+	_ = beeep.Alert("Receitar (Erro)", err.Error(), "")
 }
