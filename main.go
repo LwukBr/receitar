@@ -12,7 +12,7 @@ var (
 	regPricePrefix = regexp.MustCompile(`(?i)^R\$\s*`) // Regex para remover prefixo de preço
 )
 
-type tipoColuna uint8
+type tipoColuna uint8 // Tipo enumerado para as colunas, representando CPF, Nome e Valor.
 
 const (
 	Desconhecido tipoColuna = iota // começa com 0
