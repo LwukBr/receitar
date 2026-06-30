@@ -11,3 +11,12 @@ var (
 	regNonDigit = regexp.MustCompile(`[^\d]`) // Regex para remover dígitos
 	regPricePrefix = regexp.MustCompile(`(?i)^R\$\s*`) // Regex para remover prefixo de preço
 )
+
+type tipoColuna uint8
+
+const (
+	Desconhecido tipoColuna = iota // começa com 0
+	CPF
+	Name
+	Price
+)
