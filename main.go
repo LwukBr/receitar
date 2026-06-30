@@ -184,7 +184,10 @@ func main() {
 		out = append(out, r)
 	}
 
-	output := strings.TrimSuffix(input, filepath.Ext(input)) + ".csv"
+	binary, _ := os.Executable()
+	outDir := filepath.Dir(binary)
+
+	output := filepath.Join(outDir, strings.TrimSuffix(filepath.Base(input), filepath.Ext(input)) + ".csv")
 
 	if err := saveCSV(output, out); err != nil {
 		fmt.Fprintln(os.Stderr, err)
