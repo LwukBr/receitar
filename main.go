@@ -10,6 +10,7 @@ import (
 
 	"github.com/xuri/excelize/v2"
 	"github.com/gen2brain/beeep"
+	"golang.org/x/text/unicode/norm"
 )
 
 var (
