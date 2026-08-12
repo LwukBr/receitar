@@ -97,7 +97,21 @@ func cpf(value string) string {
 }
 
 func name(value string) string {
-	return strings.ToUpper(strings.TrimSpace(value))
+	var b strings.Builder
+
+	t := norm.NFD.String(value)
+
+	b.Grow(len(t))
+
+	for _, r := range t {
+		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || r == ' ' {
+			b.WriteRune(r)
+		}
+	}
+
+	pieces := strings.Fields(b.String())
+
+	return strings.ToUpper(strings.Join(pieces, " "))
 }
 
 func price(value string) string {
